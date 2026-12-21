@@ -233,10 +233,11 @@ local function makeDraggable(obj, dragHandle, onTap)
 end
 
 local panelOpen = false
-makeDraggable(floatBtn, floatBtn, function()
+floatBtn.MouseButton1Click:Connect(function()
 	panelOpen = not panelOpen
 	panel.Visible = panelOpen
 end)
+makeDraggable(floatBtn, floatBtn)
 makeDraggable(panel, header)
 
 closeBtn.MouseButton1Click:Connect(function()

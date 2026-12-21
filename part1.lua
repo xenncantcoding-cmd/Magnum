@@ -21,14 +21,15 @@ gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 gui.Parent = playerGui
 
 -- Floating logo ABOVE Shop (upper left)
-local floatBtn = Instance.new("ImageButton")
+floatBtn = Instance.new("ImageButton")
 floatBtn.Size = UDim2.new(0, 46, 0, 46)
 floatBtn.Position = UDim2.new(0, 18, 0, 70)
 floatBtn.BackgroundColor3 = Color3.fromRGB(12, 12, 40)
 floatBtn.BackgroundTransparency = 0.1
 floatBtn.Image = "rbxassetid://78910584605426"
 floatBtn.ScaleType = Enum.ScaleType.Fit
-floatBtn.ZIndex = 20
+floatBtn.ZIndex = 100
+floatBtn.Active = true
 floatBtn.Parent = gui
 Instance.new("UICorner", floatBtn).CornerRadius = UDim.new(1, 0)
 
@@ -38,7 +39,7 @@ floatStroke.Thickness = 1.5
 floatStroke.Parent = floatBtn
 
 -- Main panel
-local panel = Instance.new("Frame")
+panel = Instance.new("Frame")
 panel.Size = UDim2.new(0, 560, 0, 440)
 panel.Position = UDim2.new(0.5, -280, 0.5, -220)
 panel.BackgroundColor3 = Color3.fromRGB(18, 19, 23)
@@ -54,7 +55,7 @@ panelStroke.Thickness = 1.2
 panelStroke.Parent = panel
 
 -- Header
-local header = Instance.new("Frame")
+header = Instance.new("Frame")
 header.Size = UDim2.new(1, 0, 0, 48)
 header.BackgroundColor3 = Color3.fromRGB(24, 26, 31)
 header.Parent = panel
@@ -89,7 +90,7 @@ subtitle.Font = Enum.Font.Gotham
 subtitle.TextXAlignment = Enum.TextXAlignment.Left
 subtitle.Parent = header
 
-local closeBtn = Instance.new("TextButton")
+closeBtn = Instance.new("TextButton")
 closeBtn.Size = UDim2.new(0, 28, 0, 28)
 closeBtn.Position = UDim2.new(1, -38, 0, 10)
 closeBtn.BackgroundColor3 = Color3.fromRGB(45, 28, 36)
