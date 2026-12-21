@@ -1,4 +1,4 @@
--- Syntaxis / XennSafeMode (Delta) - Venyx-style Egg Showcase (Native, No Clone)
+-- Egg Showcase / XennSafeMode (Delta) - Venyx-style Egg Showcase (Native, No Clone)
 -- Logo: 78910584605426
 
 local Players = game:GetService("Players")
@@ -10,11 +10,11 @@ if not player then return end
 local playerGui = player:WaitForChild("PlayerGui", 5)
 if not playerGui then return end
 
-local old = playerGui:FindFirstChild("SyntaxisGui")
+local old = playerGui:FindFirstChild("Egg ShowcaseGui")
 if old then old:Destroy() end
 
 local gui = Instance.new("ScreenGui")
-gui.Name = "SyntaxisGui"
+gui.Name = "Egg ShowcaseGui"
 gui.ResetOnSpawn = false
 gui.IgnoreGuiInset = true
 gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
@@ -45,8 +45,8 @@ floatStroke.Parent = floatBtn
 
 -- Main panel
 panel = Instance.new("Frame")
-panel.Size = UDim2.new(0, 560, 0, 440)
-panel.Position = UDim2.new(0.5, -280, 0.5, -220)
+panel.Size = UDim2.new(0, 380, 0, 320)
+panel.Position = UDim2.new(0.5, -190, 0.5, -160)
 panel.BackgroundColor3 = Color3.fromRGB(18, 19, 23)
 panel.BackgroundTransparency = 0.03
 panel.Visible = false
@@ -150,9 +150,9 @@ local function makeChipButton(parent, text, xPos, w)
 	return btn
 end
 
-local statsBtn = makeChipButton(utilBar, "FPS / Ping: OFF", 0, 122)
-local promptBtn = makeChipButton(utilBar, "Instant Prompts: OFF", 130, 144)
-local showcaseBtn = makeChipButton(utilBar, "Showcase: ON", 282, 122)
+statsBtn = makeChipButton(utilBar, "FPS / Ping: OFF", 0, 122)
+promptBtn = makeChipButton(utilBar, "Instant Prompts: OFF", 130, 144)
+showcaseBtn = makeChipButton(utilBar, "Showcase: ON", 282, 122)
 
 -- Showcase container (Venyx-like dark card)
 local showcaseBox = Instance.new("Frame")
@@ -190,7 +190,7 @@ sortLbl.Font = Enum.Font.GothamMedium
 sortLbl.TextXAlignment = Enum.TextXAlignment.Left
 sortLbl.Parent = controlsRow
 
-local sortBtn = makeChipButton(controlsRow, "Value ▾", 0, 110)
+sortBtn = makeChipButton(controlsRow, "Value ▾", 0, 110)
 sortBtn.Position = UDim2.new(1, -110, 0, 0)
 sortBtn.Size = UDim2.new(0, 110, 0, 24)
 
@@ -205,7 +205,7 @@ multLbl.Font = Enum.Font.GothamMedium
 multLbl.TextXAlignment = Enum.TextXAlignment.Left
 multLbl.Parent = controlsRow
 
-local multBtn = makeChipButton(controlsRow, "None ▾", 0, 110)
+multBtn = makeChipButton(controlsRow, "None ▾", 0, 110)
 multBtn.Position = UDim2.new(1, -110, 0, 30)
 multBtn.Size = UDim2.new(0, 110, 0, 24)
 
@@ -238,7 +238,7 @@ local badgeStroke = Instance.new("UIStroke", totalBadge)
 badgeStroke.Color = Color3.fromRGB(58, 175, 102)
 badgeStroke.Thickness = 1
 
-local previewToggle = makeChipButton(filterBar, "Preview: ON", 0, 84)
+previewToggle = makeChipButton(filterBar, "Preview: ON", 0, 84)
 previewToggle.Position = UDim2.new(1, -208, 0, 1)
 previewToggle.Size = UDim2.new(0, 84, 0, 28)
 
