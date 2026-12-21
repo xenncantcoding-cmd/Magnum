@@ -1,3 +1,6 @@
+-- Delta safe wrapper
+local ok, err = pcall(function()
+
 -- Syntaxis / XennSafeMode (Delta) - Venyx-style Egg Showcase (Native, No Clone)
 -- Logo: 78910584605426
 
@@ -721,7 +724,7 @@ showcaseBtn.MouseButton1Click:Connect(function()
 	if showcaseEnabled then renderCards() end
 end)
 
-renderCards()
+pcall(renderCards)
 task.spawn(function()
 	while gui.Parent do
 		task.wait(2.5)
@@ -732,3 +735,8 @@ task.spawn(function()
 end)
 
 print("XennSafeMode Venyx-style Egg Showcase loaded")
+
+end)
+if not ok then
+	warn("XennSafeMode error: " .. tostring(err))
+end
