@@ -1,0 +1,2 @@
+print("Delta load test OK")
+game.Players.LocalPlayer:Kick("Test worked")
