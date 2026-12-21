@@ -1,25 +1,20 @@
 -- Egg Showcase / XennSafeMode (Delta) - Venyx-style Egg Showcase (Native, No Clone)
 -- Logo: 78910584605426
-
 local Players = game:GetService("Players")
 local UserInputService = game:GetService("UserInputService")
 local RunService = game:GetService("RunService")
 local player = Players.LocalPlayer
 if not player then return end
-
 local playerGui = player:WaitForChild("PlayerGui", 5)
 if not playerGui then return end
-
 local old = playerGui:FindFirstChild("Egg ShowcaseGui")
 if old then old:Destroy() end
-
 local gui = Instance.new("ScreenGui")
 gui.Name = "Egg ShowcaseGui"
 gui.ResetOnSpawn = false
 gui.IgnoreGuiInset = true
 gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 gui.Parent = playerGui
-
 -- Floating logo ABOVE Shop (upper left)
 floatBtn = Instance.new("ImageButton")
 floatBtn.Size = UDim2.new(0, 46, 0, 46)
@@ -32,12 +27,10 @@ floatBtn.ZIndex = 100
 floatBtn.Active = true
 floatBtn.Parent = gui
 Instance.new("UICorner", floatBtn).CornerRadius = UDim.new(1, 0)
-
 local floatStroke = Instance.new("UIStroke")
 floatStroke.Color = Color3.fromRGB(255, 50, 150)
 floatStroke.Thickness = 1.5
 floatStroke.Parent = floatBtn
-
 -- Main panel
 panel = Instance.new("Frame")
 panel.Size = UDim2.new(0, 380, 0, 320)
@@ -48,26 +41,22 @@ panel.Visible = false
 panel.Active = true
 panel.Parent = gui
 Instance.new("UICorner", panel).CornerRadius = UDim.new(0, 12)
-
 local panelStroke = Instance.new("UIStroke")
 panelStroke.Color = Color3.fromRGB(60, 63, 72)
 panelStroke.Thickness = 1.2
 panelStroke.Parent = panel
-
 -- Header
 header = Instance.new("Frame")
 header.Size = UDim2.new(1, 0, 0, 48)
 header.BackgroundColor3 = Color3.fromRGB(24, 26, 31)
 header.Parent = panel
 Instance.new("UICorner", header).CornerRadius = UDim.new(0, 12)
-
 local headerLogo = Instance.new("ImageLabel")
 headerLogo.Size = UDim2.new(0, 28, 0, 28)
 headerLogo.Position = UDim2.new(0, 12, 0, 10)
 headerLogo.BackgroundTransparency = 1
 headerLogo.Image = "rbxassetid://78910584605426"
 headerLogo.Parent = header
-
 local title = Instance.new("TextLabel")
 title.Size = UDim2.new(0, 260, 0, 20)
 title.Position = UDim2.new(0, 48, 0, 6)
@@ -78,7 +67,6 @@ title.TextSize = 15
 title.Font = Enum.Font.GothamBold
 title.TextXAlignment = Enum.TextXAlignment.Left
 title.Parent = header
-
 local subtitle = Instance.new("TextLabel")
 subtitle.Size = UDim2.new(0, 260, 0, 14)
 subtitle.Position = UDim2.new(0, 48, 0, 26)
@@ -89,7 +77,6 @@ subtitle.TextSize = 11
 subtitle.Font = Enum.Font.Gotham
 subtitle.TextXAlignment = Enum.TextXAlignment.Left
 subtitle.Parent = header
-
 closeBtn = Instance.new("TextButton")
 closeBtn.Size = UDim2.new(0, 28, 0, 28)
 closeBtn.Position = UDim2.new(1, -38, 0, 10)
@@ -100,7 +87,6 @@ closeBtn.TextSize = 14
 closeBtn.Font = Enum.Font.GothamBold
 closeBtn.Parent = header
 Instance.new("UICorner", closeBtn).CornerRadius = UDim.new(0, 6)
-
 -- Content area
 local content = Instance.new("ScrollingFrame")
 content.Size = UDim2.new(1, -16, 1, -60)
@@ -111,23 +97,19 @@ content.ScrollBarThickness = 4
 content.ScrollingDirection = Enum.ScrollingDirection.Y
 content.CanvasSize = UDim2.new(0, 0, 0, 0)
 content.Parent = panel
-
 local contentLayout = Instance.new("UIListLayout")
 contentLayout.Padding = UDim.new(0, 8)
 contentLayout.SortOrder = Enum.SortOrder.LayoutOrder
 contentLayout.Parent = content
-
 contentLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
 	content.CanvasSize = UDim2.new(0, 0, 0, contentLayout.AbsoluteContentSize.Y + 16)
 end)
-
 -- Utility toggles
 local utilBar = Instance.new("Frame")
 utilBar.LayoutOrder = 1
 utilBar.Size = UDim2.new(1, 0, 0, 34)
 utilBar.BackgroundTransparency = 1
 utilBar.Parent = content
-
 local function makeChipButton(parent, text, xPos, w)
 	local btn = Instance.new("TextButton")
 	btn.Size = UDim2.new(0, w, 0, 30)
@@ -144,11 +126,9 @@ local function makeChipButton(parent, text, xPos, w)
 	st.Thickness = 1
 	return btn
 end
-
 statsBtn = makeChipButton(utilBar, "FPS / Ping: OFF", 0, 122)
 promptBtn = makeChipButton(utilBar, "Instant Prompts: OFF", 130, 144)
 showcaseBtn = makeChipButton(utilBar, "Showcase: ON", 282, 122)
-
 -- Showcase container (Venyx-like dark card)
 local showcaseBox = Instance.new("Frame")
 showcaseBox.LayoutOrder = 2
@@ -159,7 +139,6 @@ Instance.new("UICorner", showcaseBox).CornerRadius = UDim.new(0, 10)
 local boxStroke = Instance.new("UIStroke", showcaseBox)
 boxStroke.Color = Color3.fromRGB(58, 61, 70)
 boxStroke.Thickness = 1
-
 -- Controls row (Sort eggs, Mutation mult, Preview toggle)
 local sortModes = { "Value", "Weight", "Size", "Timer" }
 local sortIdx = 1
@@ -167,13 +146,11 @@ local multModes = { { label = "None", mult = 1 }, { label = "x1.5", mult = 1.5 }
 local multIdx = 1
 local previewEnabled = true
 local activeFilter = "ALL"
-
 local controlsRow = Instance.new("Frame")
 controlsRow.Size = UDim2.new(1, -16, 0, 56)
 controlsRow.Position = UDim2.new(0, 8, 0, 8)
 controlsRow.BackgroundTransparency = 1
 controlsRow.Parent = showcaseBox
-
 local sortLbl = Instance.new("TextLabel")
 sortLbl.Size = UDim2.new(0.45, 0, 0, 26)
 sortLbl.Position = UDim2.new(0, 0, 0, 0)
@@ -184,11 +161,9 @@ sortLbl.TextSize = 12
 sortLbl.Font = Enum.Font.GothamMedium
 sortLbl.TextXAlignment = Enum.TextXAlignment.Left
 sortLbl.Parent = controlsRow
-
 sortBtn = makeChipButton(controlsRow, "Value v", 0, 110)
 sortBtn.Position = UDim2.new(1, -110, 0, 0)
 sortBtn.Size = UDim2.new(0, 110, 0, 24)
-
 local multLbl = Instance.new("TextLabel")
 multLbl.Size = UDim2.new(0.6, 0, 0, 26)
 multLbl.Position = UDim2.new(0, 0, 0, 30)
@@ -199,18 +174,15 @@ multLbl.TextSize = 12
 multLbl.Font = Enum.Font.GothamMedium
 multLbl.TextXAlignment = Enum.TextXAlignment.Left
 multLbl.Parent = controlsRow
-
 multBtn = makeChipButton(controlsRow, "None v", 0, 110)
 multBtn.Position = UDim2.new(1, -110, 0, 30)
 multBtn.Size = UDim2.new(0, 110, 0, 24)
-
 -- Filter bar + total $/s pill
 local filterBar = Instance.new("Frame")
 filterBar.Size = UDim2.new(1, -16, 0, 30)
 filterBar.Position = UDim2.new(0, 8, 0, 70)
 filterBar.BackgroundTransparency = 1
 filterBar.Parent = showcaseBox
-
 local filterButtons = {}
 local filterDefs = {
 	{ key = "ALL", label = "ALL", x = 0, w = 68 },
@@ -218,7 +190,6 @@ local filterDefs = {
 	{ key = "GROWING", label = "GROWING", x = 156, w = 90 },
 	{ key = "IN_BAG", label = "IN BAG", x = 252, w = 82 },
 }
-
 local totalBadge = Instance.new("TextLabel")
 totalBadge.Size = UDim2.new(0, 118, 0, 28)
 totalBadge.Position = UDim2.new(1, -118, 0, 1)
@@ -232,11 +203,9 @@ Instance.new("UICorner", totalBadge).CornerRadius = UDim.new(0, 14)
 local badgeStroke = Instance.new("UIStroke", totalBadge)
 badgeStroke.Color = Color3.fromRGB(58, 175, 102)
 badgeStroke.Thickness = 1
-
 previewToggle = makeChipButton(filterBar, "Preview: ON", 0, 84)
 previewToggle.Position = UDim2.new(1, -208, 0, 1)
 previewToggle.Size = UDim2.new(0, 84, 0, 28)
-
 -- Cards scroll area
 local cardsScroll = Instance.new("ScrollingFrame")
 cardsScroll.Size = UDim2.new(1, -16, 1, -112)
@@ -247,17 +216,14 @@ cardsScroll.ScrollBarThickness = 4
 cardsScroll.ScrollingDirection = Enum.ScrollingDirection.XY
 cardsScroll.CanvasSize = UDim2.new(0, 0, 0, 0)
 cardsScroll.Parent = showcaseBox
-
 local cardsLayout = Instance.new("UIListLayout")
 cardsLayout.FillDirection = Enum.FillDirection.Horizontal
 cardsLayout.Padding = UDim.new(0, 8)
 cardsLayout.SortOrder = Enum.SortOrder.LayoutOrder
 cardsLayout.Parent = cardsScroll
-
 cardsLayout:GetPropertyChangedSignal("AbsoluteContentSize"):Connect(function()
 	cardsScroll.CanvasSize = UDim2.new(0, cardsLayout.AbsoluteContentSize.X + 12, 0, 0)
 end)
-
 -- Formatting helpers
 local function formatMoneyRate(n)
 	if not n or n <= 0 then return "$0/s" end
@@ -268,7 +234,6 @@ local function formatMoneyRate(n)
 	elseif n >= 1e3 then return string.format("$%.2fK/s", n / 1e3)
 	else return string.format("$%d/s", math.floor(n)) end
 end
-
 local function parseNumber(v)
 	if type(v) == "number" then return v end
 	if type(v) == "string" then
@@ -281,7 +246,6 @@ local function parseNumber(v)
 	end
 	return nil
 end
-
 local function rarityColor(rarity)
 	local r = tostring(rarity or ""):upper()
 	if r:find("DIVINE") then return Color3.fromRGB(245, 195, 75)
@@ -289,25 +253,21 @@ local function rarityColor(rarity)
 	elseif r:find("ETERNAL") then return Color3.fromRGB(190, 120, 255)
 	else return Color3.fromRGB(140, 150, 175) end
 end
-
 -- Data collector (native read, no cloning)
 local function extractPetEntry(inst, sourceState)
 	local nameLower = inst.Name:lower()
 	local isCandidate = nameLower:find("egg") or nameLower:find("pet") or inst:GetAttribute("MoneyPerSecond") ~= nil or inst:GetAttribute("Income") ~= nil
 	if not isCandidate then return nil end
-
 	local mps = nil
 	for _, k in ipairs({ "MoneyPerSecond", "MPS", "Income", "CashPerSecond", "Earnings", "PerSecond", "Rate" }) do
 		local n = parseNumber(inst:GetAttribute(k))
 		if n and n > 0 then mps = n break end
 	end
-
 	local weight = inst:GetAttribute("Weight") or inst:GetAttribute("Mass") or inst:GetAttribute("Kg")
 	local size = inst:GetAttribute("Size") or inst:GetAttribute("Scale")
 	local rarity = inst:GetAttribute("Rarity") or inst:GetAttribute("Tier") or "COMMON"
 	local timer = inst:GetAttribute("Timer") or inst:GetAttribute("HatchTime") or ""
 	local image = ""
-
 	for _, c in ipairs(inst:GetChildren()) do
 		if not mps and (c:IsA("NumberValue") or c:IsA("IntValue")) and c.Value > 0 then
 			local nLower = c.Name:lower()
@@ -329,27 +289,22 @@ local function extractPetEntry(inst, sourceState)
 			end
 		end
 	end
-
 	if image == "" and inst:IsA("Tool") and inst.TextureId ~= "" then
 		image = inst.TextureId
 	end
-
 	local mutations = {}
 	for attrName, attrVal in pairs(inst:GetAttributes()) do
 		if type(attrVal) == "boolean" and attrVal then
 			table.insert(mutations, tostring(attrName):upper())
 		end
 	end
-
 	if not mps and not weight and not size and image == "" and not inst:IsA("Tool") then
 		return nil
 	end
-
 	local state = sourceState
 	if type(timer) == "string" and timer ~= "" then
 		state = "GROWING"
 	end
-
 	return {
 		name = inst.Name,
 		image = image,
@@ -364,10 +319,8 @@ local function extractPetEntry(inst, sourceState)
 		mutations = mutations,
 	}
 end
-
 local function scanEggs()
 	local items = {}
-
 	local backpack = player:FindFirstChild("Backpack")
 	if backpack then
 		for _, t in ipairs(backpack:GetChildren()) do
@@ -383,7 +336,6 @@ local function scanEggs()
 			end
 		end
 	end
-
 	local count = 0
 	for _, obj in ipairs(workspace:GetDescendants()) do
 		count = count + 1
@@ -396,58 +348,47 @@ local function scanEggs()
 			table.insert(items, e)
 		end
 	end
-
 	return items
 end
-
-
 local function clearCards()
 	for _, c in ipairs(cardsScroll:GetChildren()) do
 		if c:IsA("Frame") then c:Destroy() end
 	end
 end
-
 local function renderCards()
 	clearCards()
 	local mult = multModes[multIdx].mult
 	local sortMode = sortModes[sortIdx]
-
 	local raw = scanEggs()
 	local filtered = {}
 	local readyCount, growingCount, bagCount = 0, 0, 0
 	local totalRate = 0
-
 	for _, it in ipairs(raw) do
 		if it.state == "READY" then readyCount = readyCount + 1
 		elseif it.state == "GROWING" then growingCount = growingCount + 1
 		elseif it.state == "IN_BAG" then bagCount = bagCount + 1 end
-
 		if activeFilter == "ALL" or it.state == activeFilter then
 			table.insert(filtered, it)
 			totalRate = totalRate + (it.baseRate * mult)
 		end
 	end
-
 	table.sort(filtered, function(a, b)
 		if sortMode == "Weight" then return a.weightNum > b.weightNum
 		elseif sortMode == "Size" then return a.sizeNum > b.sizeNum
 		elseif sortMode == "Timer" then return a.timer > b.timer
 		else return (a.baseRate * mult) > (b.baseRate * mult) end
 	end)
-
 	filterButtons.ALL.Text = "ALL " .. #raw
 	filterButtons.READY.Text = "READY " .. readyCount
 	filterButtons.GROWING.Text = "GROWING " .. growingCount
 	filterButtons.IN_BAG.Text = "IN BAG " .. bagCount
 	totalBadge.Text = formatMoneyRate(totalRate)
-
 	if #filtered == 0 then
 		local empty = Instance.new("Frame")
 		empty.Size = UDim2.new(0, 260, 0, 180)
 		empty.BackgroundColor3 = Color3.fromRGB(30, 32, 39)
 		empty.Parent = cardsScroll
 		Instance.new("UICorner", empty).CornerRadius = UDim.new(0, 10)
-
 		local lbl = Instance.new("TextLabel")
 		lbl.Size = UDim2.new(1, -20, 1, -20)
 		lbl.Position = UDim2.new(0, 10, 0, 10)
@@ -460,24 +401,20 @@ local function renderCards()
 		lbl.Parent = empty
 		return
 	end
-
 	for idx, item in ipairs(filtered) do
 		if idx > 20 then break end
 		local isFeatured = previewEnabled and idx == 1
 		local w = isFeatured and 220 or 158
 		local h = 216
-
 		local card = Instance.new("Frame")
 		card.LayoutOrder = idx
 		card.Size = UDim2.new(0, w, 0, h)
 		card.BackgroundColor3 = Color3.fromRGB(31, 33, 40)
 		card.Parent = cardsScroll
 		Instance.new("UICorner", card).CornerRadius = UDim.new(0, 10)
-
 		local st = Instance.new("UIStroke", card)
 		st.Color = isFeatured and Color3.fromRGB(232, 188, 72) or rarityColor(item.rarity)
 		st.Thickness = isFeatured and 2 or 1.2
-
 		local rankLbl = Instance.new("TextLabel")
 		rankLbl.Size = UDim2.new(0, 42, 0, 20)
 		rankLbl.Position = UDim2.new(0, 6, 0, 6)
@@ -489,7 +426,6 @@ local function renderCards()
 		rankLbl.Font = Enum.Font.GothamBold
 		rankLbl.Parent = card
 		Instance.new("UICorner", rankLbl).CornerRadius = UDim.new(0, 5)
-
 		local img = Instance.new("ImageLabel")
 		img.Size = UDim2.new(0, isFeatured and 112 or 84, 0, isFeatured and 94 or 74)
 		img.Position = UDim2.new(0, 8, 0, 32)
@@ -498,7 +434,6 @@ local function renderCards()
 		img.ScaleType = Enum.ScaleType.Fit
 		img.Parent = card
 		Instance.new("UICorner", img).CornerRadius = UDim.new(0, 8)
-
 		-- Mutation tags (top-right)
 		local mutText = #item.mutations > 0 and table.concat(item.mutations, "\n") or item.state
 		local mutLbl = Instance.new("TextLabel")
@@ -513,7 +448,6 @@ local function renderCards()
 		mutLbl.TextYAlignment = Enum.TextYAlignment.Top
 		mutLbl.TextWrapped = true
 		mutLbl.Parent = card
-
 		if item.timer ~= "" then
 			local timerLbl = Instance.new("TextLabel")
 			timerLbl.Size = UDim2.new(0.65, 0, 0, 16)
@@ -526,7 +460,6 @@ local function renderCards()
 			timerLbl.TextXAlignment = Enum.TextXAlignment.Left
 			timerLbl.Parent = card
 		end
-
 		local nameLbl = Instance.new("TextLabel")
 		nameLbl.Size = UDim2.new(1, -16, 0, 20)
 		nameLbl.Position = UDim2.new(0, 8, 0, 146)
@@ -537,7 +470,6 @@ local function renderCards()
 		nameLbl.Font = Enum.Font.GothamBold
 		nameLbl.TextTruncate = Enum.TextTruncate.AtEnd
 		nameLbl.Parent = card
-
 		local metaLbl = Instance.new("TextLabel")
 		metaLbl.Size = UDim2.new(1, -16, 0, 16)
 		metaLbl.Position = UDim2.new(0, 8, 0, 166)
@@ -548,7 +480,6 @@ local function renderCards()
 		metaLbl.Font = Enum.Font.GothamBold
 		metaLbl.TextTruncate = Enum.TextTruncate.AtEnd
 		metaLbl.Parent = card
-
 		local rateLbl = Instance.new("TextLabel")
 		rateLbl.Size = UDim2.new(1, -16, 0, 22)
 		rateLbl.Position = UDim2.new(0, 8, 0, 186)
@@ -560,7 +491,6 @@ local function renderCards()
 		rateLbl.Parent = card
 	end
 end
-
 local function refreshFilterStyles()
 	for _, def in ipairs(filterDefs) do
 		local btn = filterButtons[def.key]
@@ -569,7 +499,6 @@ local function refreshFilterStyles()
 		btn.TextColor3 = active and Color3.fromRGB(20, 22, 28) or Color3.fromRGB(210, 214, 224)
 	end
 end
-
 for _, def in ipairs(filterDefs) do
 	local btn = makeChipButton(filterBar, def.label, def.x, def.w)
 	btn.Position = UDim2.new(0, def.x, 0, 1)
@@ -582,37 +511,31 @@ for _, def in ipairs(filterDefs) do
 	end)
 end
 refreshFilterStyles()
-
 sortBtn.MouseButton1Click:Connect(function()
 	sortIdx = (sortIdx % #sortModes) + 1
 	sortBtn.Text = sortModes[sortIdx] .. " v"
 	renderCards()
 end)
-
 multBtn.MouseButton1Click:Connect(function()
 	multIdx = (multIdx % #multModes) + 1
 	multBtn.Text = multModes[multIdx].label .. " v"
 	renderCards()
 end)
-
 previewToggle.MouseButton1Click:Connect(function()
 	previewEnabled = not previewEnabled
 	previewToggle.Text = previewEnabled and "Preview: ON" or "Preview: OFF"
 	renderCards()
 end)
-
 -- Dragging
 local function makeDraggable(obj, dragHandle, onTap)
 	local handle = dragHandle or obj
 	local activeInput, dragStart, startPos, moved = nil, nil, nil, false
-
 	handle.InputBegan:Connect(function(input)
 		if activeInput then return end
 		if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
 			activeInput, dragStart, startPos, moved = input, input.Position, obj.Position, false
 		end
 	end)
-
 	UserInputService.InputChanged:Connect(function(input)
 		if input == activeInput and (input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseMovement) then
 			local delta = input.Position - dragStart
@@ -620,7 +543,6 @@ local function makeDraggable(obj, dragHandle, onTap)
 			obj.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
 		end
 	end)
-
 	UserInputService.InputEnded:Connect(function(input)
 		if input == activeInput then
 			local wasTap = not moved
@@ -629,7 +551,6 @@ local function makeDraggable(obj, dragHandle, onTap)
 		end
 	end)
 end
-
 local panelOpen = false
 floatBtn.MouseButton1Click:Connect(function()
 	panelOpen = not panelOpen
@@ -637,12 +558,10 @@ floatBtn.MouseButton1Click:Connect(function()
 end)
 makeDraggable(floatBtn, floatBtn)
 makeDraggable(panel, header)
-
 closeBtn.MouseButton1Click:Connect(function()
 	panelOpen = false
 	panel.Visible = false
 end)
-
 -- FPS / Ping overlay
 local statsEnabled = false
 local statsLabel, fpsConn
@@ -661,7 +580,6 @@ local function setStats(on)
 	statsLabel.Text = "FPS: --\nPing: --"
 	statsLabel.Parent = gui
 	Instance.new("UICorner", statsLabel).CornerRadius = UDim.new(0, 6)
-
 	local last, frames = tick(), 0
 	fpsConn = RunService.RenderStepped:Connect(function()
 		frames = frames + 1
@@ -675,13 +593,11 @@ local function setStats(on)
 		end
 	end)
 end
-
 statsBtn.MouseButton1Click:Connect(function()
 	statsEnabled = not statsEnabled
 	statsBtn.Text = statsEnabled and "FPS / Ping: ON" or "FPS / Ping: OFF"
 	setStats(statsEnabled)
 end)
-
 -- Instant prompts
 local promptEnabled = false
 local function applyPrompts()
@@ -694,7 +610,6 @@ local function applyPrompts()
 		end
 	end
 end
-
 workspace.DescendantAdded:Connect(function(v)
 	if promptEnabled and v:IsA("ProximityPrompt") then
 		pcall(function()
@@ -703,13 +618,11 @@ workspace.DescendantAdded:Connect(function(v)
 		end)
 	end
 end)
-
 promptBtn.MouseButton1Click:Connect(function()
 	promptEnabled = not promptEnabled
 	promptBtn.Text = promptEnabled and "Instant Prompts: ON" or "Instant Prompts: OFF"
 	applyPrompts()
 end)
-
 -- Showcase toggle & auto-refresh
 local showcaseEnabled = true
 showcaseBtn.MouseButton1Click:Connect(function()
@@ -718,7 +631,6 @@ showcaseBtn.MouseButton1Click:Connect(function()
 	showcaseBox.Visible = showcaseEnabled
 	if showcaseEnabled then renderCards() end
 end)
-
 pcall(renderCards)
 task.spawn(function()
 	while gui.Parent do
@@ -728,5 +640,4 @@ task.spawn(function()
 		end
 	end
 end)
-
 print("XennSafeMode Venyx-style Egg Showcase loaded")
