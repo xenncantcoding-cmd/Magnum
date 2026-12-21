@@ -389,61 +389,110 @@ local function setShowcase(on)
 
 	showcaseList = Instance.new("ScrollingFrame")
 	showcaseList.Name = "EggShowcase"
-	showcaseList.Size = UDim2.new(0, 200, 0, 180)
-	showcaseList.Position = UDim2.new(1, -210, 0.5, -90)
-	showcaseList.BackgroundColor3 = Color3.fromRGB(12, 12, 28)
-	showcaseList.BackgroundTransparency = 0.15
+	showcaseList.Size = UDim2.new(0, 220, 0, 200)
+	showcaseList.Position = UDim2.new(1, -230, 0.5, -100)
+	showcaseList.BackgroundColor3 = Color3.fromRGB(18, 16, 36)
+	showcaseList.BackgroundTransparency = 0.05
 	showcaseList.BorderSizePixel = 0
-	showcaseList.ScrollBarThickness = 4
+	showcaseList.ScrollBarThickness = 3
 	showcaseList.CanvasSize = UDim2.new(0, 0, 0, 0)
+	showcaseList.Visible = false
 	showcaseList.Parent = gui
-	Instance.new("UICorner", showcaseList).CornerRadius = UDim.new(0, 8)
+	Instance.new("UICorner", showcaseList).CornerRadius = UDim.new(0, 10)
+
+	local stroke = Instance.new("UIStroke")
+	stroke.Color = Color3.fromRGB(180, 40, 120)
+	stroke.Thickness = 1.2
+	stroke.Transparency = 0.5
+	stroke.Parent = showcaseList
 
 	local layout = Instance.new("UIListLayout")
-	layout.Padding = UDim.new(0, 4)
+	layout.Padding = UDim.new(0, 2)
+	layout.SortOrder = Enum.SortOrder.LayoutOrder
 	layout.Parent = showcaseList
 
 	local function refresh()
 		if not showcaseList then return end
 		for _, child in ipairs(showcaseList:GetChildren()) do
-			if child:IsA("TextLabel") then child:Destroy() end
+			if child:IsA("TextLabel") or child:IsA("Frame") then child:Destroy() end
 		end
 
 		local found = {}
+
+		-- Scan workspace for anything with value-like attributes or children
 		for _, obj in ipairs(workspace:GetDescendants()) do
-			if obj:IsA("Model") or obj:IsA("BasePart") then
-				local name = obj.Name:lower()
-				if name:find("egg") or name:find("pet") then
-					local val = getEggValue(obj)
-					if val then
-						table.insert(found, {name = obj.Name, val = val})
+			local val = getEggValue(obj)
+			if val then
+				local displayName = obj.Name
+				if obj.Parent and obj.Parent.Name ~= "Workspace" then
+					displayName = obj.Parent.Name
+				end
+				table.insert(found, {name = displayName, val = val})
+			end
+		end
+
+		-- Also check backpack / character tools
+		local sources = {player:FindFirstChild("Backpack"), player.Character}
+		for _, src in ipairs(sources) do
+			if src then
+				for _, tool in ipairs(src:GetChildren()) do
+					if tool:IsA("Tool") then
+						local val = getEggValue(tool)
+						if val then
+							table.insert(found, {name = tool.Name, val = val})
+						end
 					end
 				end
 			end
 		end
 
-		table.sort(found, function(a, b) return a.val > b.val end)
-
-		for i, item in ipairs(found) do
-			if i > 12 then break end
-			local label = Instance.new("TextLabel")
-			label.Size = UDim2.new(1, -8, 0, 18)
-			label.BackgroundTransparency = 1
-			label.Text = item.name .. "  " .. formatValue(item.val)
-			label.TextColor3 = Color3.fromRGB(200, 255, 200)
-			label.TextSize = 12
-			label.Font = Enum.Font.Gotham
-			label.TextXAlignment = Enum.TextXAlignment.Left
-			label.Parent = showcaseList
+		-- Deduplicate by name, keep highest value
+		local unique = {}
+		for _, item in ipairs(found) do
+			if not unique[item.name] or unique[item.name].val < item.val then
+				unique[item.name] = item
+			end
 		end
 
-		showcaseList.CanvasSize = UDim2.new(0, 0, 0, layout.AbsoluteContentSize.Y + 8)
+		local list = {}
+		for _, item in pairs(unique) do
+			table.insert(list, item)
+		end
+		table.sort(list, function(a, b) return a.val > b.val end)
+
+		if #list == 0 then
+			showcaseList.Visible = false
+			return
+		end
+
+		showcaseList.Visible = true
+
+		for i, item in ipairs(list) do
+			if i > 10 then break end
+			local row = Instance.new("Frame")
+			row.Size = UDim2.new(1, -6, 0, 22)
+			row.BackgroundTransparency = 1
+			row.Parent = showcaseList
+
+			local label = Instance.new("TextLabel")
+			label.Size = UDim2.new(1, -4, 1, 0)
+			label.Position = UDim2.new(0, 4, 0, 0)
+			label.BackgroundTransparency = 1
+			label.Text = item.name .. "   " .. formatValue(item.val)
+			label.TextColor3 = Color3.fromRGB(220, 255, 220)
+			label.TextSize = 13
+			label.Font = Enum.Font.GothamBold
+			label.TextXAlignment = Enum.TextXAlignment.Left
+			label.Parent = row
+		end
+
+		showcaseList.CanvasSize = UDim2.new(0, 0, 0, layout.AbsoluteContentSize.Y + 6)
 	end
 
 	refresh()
-	showcaseConn = task.spawn(function()
+	task.spawn(function()
 		while showcaseList and showcaseList.Parent do
-			task.wait(3)
+			task.wait(2.5)
 			refresh()
 		end
 	end)
