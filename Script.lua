@@ -385,7 +385,7 @@ local function scanEggs()
 
 	local count = 0
 	for _, obj in ipairs(workspace:GetDescendants()) do
-		count += 1
+		count = count + 1
 		if count > 4500 then break end
 		local e = extractPetEntry(obj, "GROWING")
 		if e then
@@ -416,13 +416,13 @@ local function renderCards()
 	local totalRate = 0
 
 	for _, it in ipairs(raw) do
-		if it.state == "READY" then readyCount += 1
-		elseif it.state == "GROWING" then growingCount += 1
-		elseif it.state == "IN_BAG" then bagCount += 1 end
+		if it.state == "READY" then readyCount = readyCount + 1
+		elseif it.state == "GROWING" then growingCount = growingCount + 1
+		elseif it.state == "IN_BAG" then bagCount = bagCount + 1 end
 
 		if activeFilter == "ALL" or it.state == activeFilter then
 			table.insert(filtered, it)
-			totalRate += (it.baseRate * mult)
+			totalRate = totalRate + (it.baseRate * mult)
 		end
 	end
 
@@ -665,7 +665,7 @@ Ping: --"
 
 	local last, frames = tick(), 0
 	fpsConn = RunService.RenderStepped:Connect(function()
-		frames += 1
+		frames = frames + 1
 		local now = tick()
 		if now - last >= 0.5 then
 			local fps = math.floor(frames / (now - last) + 0.5)
