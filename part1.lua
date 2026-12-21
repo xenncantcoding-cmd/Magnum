@@ -31,6 +31,11 @@ floatBtn.ScaleType = Enum.ScaleType.Fit
 floatBtn.ZIndex = 100
 floatBtn.Active = true
 floatBtn.Parent = gui
+floatBtn.MouseButton1Click:Connect(function()
+	if panel then
+		panel.Visible = not panel.Visible
+	end
+end)
 Instance.new("UICorner", floatBtn).CornerRadius = UDim.new(1, 0)
 
 local floatStroke = Instance.new("UIStroke")
