@@ -108,7 +108,7 @@ content.Position = UDim2.new(0, 8, 0, 52)
 content.BackgroundTransparency = 1
 content.Parent = panel
 
--- FPS / ping display
+-- FPS / ms display
 local statsFrame = Instance.new("Frame")
 statsFrame.Size = UDim2.new(1, 0, 0, 52)
 statsFrame.BackgroundColor3 = Color3.fromRGB(18, 16, 40)
@@ -119,7 +119,7 @@ local statsTitle = Instance.new("TextLabel")
 statsTitle.Size = UDim2.new(0.7, 0, 0, 20)
 statsTitle.Position = UDim2.new(0, 12, 0, 6)
 statsTitle.BackgroundTransparency = 1
-statsTitle.Text = "Show FPS and ping"
+statsTitle.Text = "Show FPS and Ping"
 statsTitle.TextColor3 = Color3.new(1,1,1)
 statsTitle.TextSize = 14
 statsTitle.Font = Enum.Font.GothamBold
@@ -152,10 +152,55 @@ statsKnob.BackgroundColor3 = Color3.fromRGB(200, 200, 200)
 statsKnob.Parent = statsToggle
 Instance.new("UICorner", statsKnob).CornerRadius = UDim.new(1, 0)
 
+-- Egg Showcase (passive value list)
+local showcaseFrame = Instance.new("Frame")
+showcaseFrame.Size = UDim2.new(1, 0, 0, 52)
+showcaseFrame.Position = UDim2.new(0, 0, 0, 60)
+showcaseFrame.BackgroundColor3 = Color3.fromRGB(18, 16, 40)
+showcaseFrame.Parent = content
+Instance.new("UICorner", showcaseFrame).CornerRadius = UDim.new(0, 8)
+
+local showcaseTitle = Instance.new("TextLabel")
+showcaseTitle.Size = UDim2.new(0.7, 0, 0, 20)
+showcaseTitle.Position = UDim2.new(0, 12, 0, 6)
+showcaseTitle.BackgroundTransparency = 1
+showcaseTitle.Text = "Egg Showcase"
+showcaseTitle.TextColor3 = Color3.new(1,1,1)
+showcaseTitle.TextSize = 14
+showcaseTitle.Font = Enum.Font.GothamBold
+showcaseTitle.TextXAlignment = Enum.TextXAlignment.Left
+showcaseTitle.Parent = showcaseFrame
+
+local showcaseDesc = Instance.new("TextLabel")
+showcaseDesc.Size = UDim2.new(0.7, 0, 0, 16)
+showcaseDesc.Position = UDim2.new(0, 12, 0, 26)
+showcaseDesc.BackgroundTransparency = 1
+showcaseDesc.Text = "Show current egg values"
+showcaseDesc.TextColor3 = Color3.fromRGB(160, 160, 180)
+showcaseDesc.TextSize = 11
+showcaseDesc.Font = Enum.Font.Gotham
+showcaseDesc.TextXAlignment = Enum.TextXAlignment.Left
+showcaseDesc.Parent = showcaseFrame
+
+local showcaseToggle = Instance.new("TextButton")
+showcaseToggle.Size = UDim2.new(0, 44, 0, 24)
+showcaseToggle.Position = UDim2.new(1, -56, 0, 14)
+showcaseToggle.BackgroundColor3 = Color3.fromRGB(40, 40, 60)
+showcaseToggle.Text = ""
+showcaseToggle.Parent = showcaseFrame
+Instance.new("UICorner", showcaseToggle).CornerRadius = UDim.new(1, 0)
+
+local showcaseKnob = Instance.new("Frame")
+showcaseKnob.Size = UDim2.new(0, 18, 0, 18)
+showcaseKnob.Position = UDim2.new(0, 3, 0, 3)
+showcaseKnob.BackgroundColor3 = Color3.fromRGB(200, 200, 200)
+showcaseKnob.Parent = showcaseToggle
+Instance.new("UICorner", showcaseKnob).CornerRadius = UDim.new(1, 0)
+
 -- Instant prompts
 local promptFrame = Instance.new("Frame")
 promptFrame.Size = UDim2.new(1, 0, 0, 52)
-promptFrame.Position = UDim2.new(0, 0, 0, 60)
+promptFrame.Position = UDim2.new(0, 0, 0, 120)
 promptFrame.BackgroundColor3 = Color3.fromRGB(18, 16, 40)
 promptFrame.Parent = content
 Instance.new("UICorner", promptFrame).CornerRadius = UDim.new(0, 8)
@@ -199,6 +244,7 @@ Instance.new("UICorner", promptKnob).CornerRadius = UDim.new(1, 0)
 
 local panelOpen = false
 local statsEnabled = false
+local showcaseEnabled = false
 local promptEnabled = false
 
 local function setToggle(toggle, knob, state)
@@ -265,7 +311,7 @@ closeBtn.MouseButton1Click:Connect(function()
 	panel.Visible = false
 end)
 
--- FPS / ms overlay
+-- FPS / Ping overlay
 local statsLabel
 local fpsConn
 
@@ -283,7 +329,7 @@ local function setStats(on)
 	statsLabel.TextColor3 = Color3.fromRGB(180, 255, 180)
 	statsLabel.TextSize = 14
 	statsLabel.Font = Enum.Font.GothamBold
-	statsLabel.Text = "FPS: --\nms: --"
+	statsLabel.Text = "FPS: --\nPing: --"
 	statsLabel.TextXAlignment = Enum.TextXAlignment.Center
 	statsLabel.Parent = gui
 	Instance.new("UICorner", statsLabel).CornerRadius = UDim.new(0, 6)
@@ -295,8 +341,8 @@ local function setStats(on)
 		local now = tick()
 		if now - last >= 0.5 then
 			local fps = math.floor(frames / (now - last) + 0.5)
-			local ms = math.floor(dt * 1000 + 0.5)
-			statsLabel.Text = "FPS: " .. fps .. "\nms: " .. ms
+			local ping = math.floor(player:GetNetworkPing() * 1000 + 0.5)
+			statsLabel.Text = "FPS: " .. fps .. "\nPing: " .. ping
 			frames = 0
 			last = now
 		end
@@ -307,6 +353,106 @@ statsToggle.MouseButton1Click:Connect(function()
 	statsEnabled = not statsEnabled
 	setToggle(statsToggle, statsKnob, statsEnabled)
 	setStats(statsEnabled)
+end)
+
+-- Egg Showcase logic
+local showcaseList
+local showcaseConn
+
+local function formatValue(n)
+	if not n or n <= 0 then return "?" end
+	if n >= 1e12 then return string.format("%.1fT/s", n/1e12)
+	elseif n >= 1e9 then return string.format("%.1fB/s", n/1e9)
+	elseif n >= 1e6 then return string.format("%.1fM/s", n/1e6)
+	elseif n >= 1e3 then return string.format("%.1fK/s", n/1e3)
+	else return math.floor(n) .. "/s" end
+end
+
+local function getEggValue(inst)
+	if not inst then return nil end
+	local names = {"MoneyPerSecond","MPS","Income","CashPerSecond","Earnings","PerSecond","Value","Rate"}
+	for _, n in ipairs(names) do
+		local v = inst:GetAttribute(n)
+		if type(v) == "number" and v > 0 then return v end
+	end
+	for _, c in ipairs(inst:GetChildren()) do
+		if (c:IsA("NumberValue") or c:IsA("IntValue")) and c.Value > 0 then
+			return c.Value
+		end
+	end
+	return nil
+end
+
+local function setShowcase(on)
+	if showcaseList then showcaseList:Destroy() showcaseList = nil end
+	if not on then return end
+
+	showcaseList = Instance.new("ScrollingFrame")
+	showcaseList.Name = "EggShowcase"
+	showcaseList.Size = UDim2.new(0, 200, 0, 180)
+	showcaseList.Position = UDim2.new(1, -210, 0.5, -90)
+	showcaseList.BackgroundColor3 = Color3.fromRGB(12, 12, 28)
+	showcaseList.BackgroundTransparency = 0.15
+	showcaseList.BorderSizePixel = 0
+	showcaseList.ScrollBarThickness = 4
+	showcaseList.CanvasSize = UDim2.new(0, 0, 0, 0)
+	showcaseList.Parent = gui
+	Instance.new("UICorner", showcaseList).CornerRadius = UDim.new(0, 8)
+
+	local layout = Instance.new("UIListLayout")
+	layout.Padding = UDim.new(0, 4)
+	layout.Parent = showcaseList
+
+	local function refresh()
+		if not showcaseList then return end
+		for _, child in ipairs(showcaseList:GetChildren()) do
+			if child:IsA("TextLabel") then child:Destroy() end
+		end
+
+		local found = {}
+		for _, obj in ipairs(workspace:GetDescendants()) do
+			if obj:IsA("Model") or obj:IsA("BasePart") then
+				local name = obj.Name:lower()
+				if name:find("egg") or name:find("pet") then
+					local val = getEggValue(obj)
+					if val then
+						table.insert(found, {name = obj.Name, val = val})
+					end
+				end
+			end
+		end
+
+		table.sort(found, function(a, b) return a.val > b.val end)
+
+		for i, item in ipairs(found) do
+			if i > 12 then break end
+			local label = Instance.new("TextLabel")
+			label.Size = UDim2.new(1, -8, 0, 18)
+			label.BackgroundTransparency = 1
+			label.Text = item.name .. "  " .. formatValue(item.val)
+			label.TextColor3 = Color3.fromRGB(200, 255, 200)
+			label.TextSize = 12
+			label.Font = Enum.Font.Gotham
+			label.TextXAlignment = Enum.TextXAlignment.Left
+			label.Parent = showcaseList
+		end
+
+		showcaseList.CanvasSize = UDim2.new(0, 0, 0, layout.AbsoluteContentSize.Y + 8)
+	end
+
+	refresh()
+	showcaseConn = task.spawn(function()
+		while showcaseList and showcaseList.Parent do
+			task.wait(3)
+			refresh()
+		end
+	end)
+end
+
+showcaseToggle.MouseButton1Click:Connect(function()
+	showcaseEnabled = not showcaseEnabled
+	setToggle(showcaseToggle, showcaseKnob, showcaseEnabled)
+	setShowcase(showcaseEnabled)
 end)
 
 -- Instant prompts
