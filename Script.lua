@@ -451,7 +451,9 @@ local function renderCards()
 		lbl.Position = UDim2.new(0, 10, 0, 10)
 		lbl.BackgroundTransparency = 1
 		lbl.TextWrapped = true
-		lbl.Text = "No replicated egg/pet data found for [" .. activeFilter .. "].\n\nCards are ready with Size, Weight, Image & $/s slots."
+		lbl.Text = "No replicated egg/pet data found for [" .. activeFilter .. "].
+
+Cards are ready with Size, Weight, Image & $/s slots."
 		lbl.TextColor3 = Color3.fromRGB(175, 180, 195)
 		lbl.TextSize = 12
 		lbl.Font = Enum.Font.Gotham
@@ -498,7 +500,8 @@ local function renderCards()
 		Instance.new("UICorner", img).CornerRadius = UDim.new(0, 8)
 
 		-- Mutation tags (top-right)
-		local mutText = #item.mutations > 0 and table.concat(item.mutations, "\n") or item.state
+		local mutText = #item.mutations > 0 and table.concat(item.mutations, "
+") or item.state
 		local mutLbl = Instance.new("TextLabel")
 		mutLbl.Size = UDim2.new(1, -(isFeatured and 126 or 98), 0, 88)
 		mutLbl.Position = UDim2.new(0, isFeatured and 122 or 94, 0, 8)
@@ -560,7 +563,7 @@ local function renderCards()
 end
 
 local function refreshFilterStyles()
-	for key, def in ipairs(filterDefs) do
+	for _, def in ipairs(filterDefs) do
 		local btn = filterButtons[def.key]
 		local active = (activeFilter == def.key)
 		btn.BackgroundColor3 = active and Color3.fromRGB(245, 247, 252) or Color3.fromRGB(32, 34, 41)
@@ -574,4 +577,158 @@ for _, def in ipairs(filterDefs) do
 	btn.Size = UDim2.new(0, def.w, 0, 28)
 	filterButtons[def.key] = btn
 	btn.MouseButton1Click:Connect(function()
-		activeFilter = def.ke
+		activeFilter = def.key
+		refreshFilterStyles()
+		renderCards()
+	end)
+end
+refreshFilterStyles()
+
+sortBtn.MouseButton1Click:Connect(function()
+	sortIdx = (sortIdx % #sortModes) + 1
+	sortBtn.Text = sortModes[sortIdx] .. " ▾"
+	renderCards()
+end)
+
+multBtn.MouseButton1Click:Connect(function()
+	multIdx = (multIdx % #multModes) + 1
+	multBtn.Text = multModes[multIdx].label .. " ▾"
+	renderCards()
+end)
+
+previewToggle.MouseButton1Click:Connect(function()
+	previewEnabled = not previewEnabled
+	previewToggle.Text = previewEnabled and "Preview: ON" or "Preview: OFF"
+	renderCards()
+end)
+
+-- Dragging
+local function makeDraggable(obj, dragHandle, onTap)
+	local handle = dragHandle or obj
+	local activeInput, dragStart, startPos, moved = nil, nil, nil, false
+
+	handle.InputBegan:Connect(function(input)
+		if activeInput then return end
+		if input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseButton1 then
+			activeInput, dragStart, startPos, moved = input, input.Position, obj.Position, false
+		end
+	end)
+
+	UserInputService.InputChanged:Connect(function(input)
+		if input == activeInput and (input.UserInputType == Enum.UserInputType.Touch or input.UserInputType == Enum.UserInputType.MouseMovement) then
+			local delta = input.Position - dragStart
+			if delta.Magnitude > 6 then moved = true end
+			obj.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+		end
+	end)
+
+	UserInputService.InputEnded:Connect(function(input)
+		if input == activeInput then
+			local wasTap = not moved
+			activeInput, dragStart, startPos, moved = nil, nil, nil, false
+			if wasTap and onTap then onTap() end
+		end
+	end)
+end
+
+local panelOpen = false
+makeDraggable(floatBtn, floatBtn, function()
+	panelOpen = not panelOpen
+	panel.Visible = panelOpen
+end)
+makeDraggable(panel, header)
+
+closeBtn.MouseButton1Click:Connect(function()
+	panelOpen = false
+	panel.Visible = false
+end)
+
+-- FPS / Ping overlay
+local statsEnabled = false
+local statsLabel, fpsConn
+local function setStats(on)
+	if fpsConn then fpsConn:Disconnect() fpsConn = nil end
+	if statsLabel then statsLabel:Destroy() statsLabel = nil end
+	if not on then return end
+	statsLabel = Instance.new("TextLabel")
+	statsLabel.Size = UDim2.new(0, 120, 0, 36)
+	statsLabel.Position = UDim2.new(1, -130, 0, 8)
+	statsLabel.BackgroundTransparency = 0.4
+	statsLabel.BackgroundColor3 = Color3.fromRGB(10, 10, 20)
+	statsLabel.TextColor3 = Color3.fromRGB(180, 255, 180)
+	statsLabel.TextSize = 14
+	statsLabel.Font = Enum.Font.GothamBold
+	statsLabel.Text = "FPS: --
+Ping: --"
+	statsLabel.Parent = gui
+	Instance.new("UICorner", statsLabel).CornerRadius = UDim.new(0, 6)
+
+	local last, frames = tick(), 0
+	fpsConn = RunService.RenderStepped:Connect(function()
+		frames += 1
+		local now = tick()
+		if now - last >= 0.5 then
+			local fps = math.floor(frames / (now - last) + 0.5)
+			local ok, pingSec = pcall(function() return player:GetNetworkPing() end)
+			local ping = ok and math.floor(pingSec * 1000 + 0.5) or 0
+			statsLabel.Text = "FPS: " .. fps .. "
+Ping: " .. ping
+			frames, last = 0, now
+		end
+	end)
+end
+
+statsBtn.MouseButton1Click:Connect(function()
+	statsEnabled = not statsEnabled
+	statsBtn.Text = statsEnabled and "FPS / Ping: ON" or "FPS / Ping: OFF"
+	setStats(statsEnabled)
+end)
+
+-- Instant prompts
+local promptEnabled = false
+local function applyPrompts()
+	for _, v in ipairs(workspace:GetDescendants()) do
+		if v:IsA("ProximityPrompt") then
+			pcall(function()
+				if v:GetAttribute("OrigHold") == nil then v:SetAttribute("OrigHold", v.HoldDuration) end
+				v.HoldDuration = promptEnabled and 0 or v:GetAttribute("OrigHold")
+			end)
+		end
+	end
+end
+
+workspace.DescendantAdded:Connect(function(v)
+	if promptEnabled and v:IsA("ProximityPrompt") then
+		pcall(function()
+			if v:GetAttribute("OrigHold") == nil then v:SetAttribute("OrigHold", v.HoldDuration) end
+			v.HoldDuration = 0
+		end)
+	end
+end)
+
+promptBtn.MouseButton1Click:Connect(function()
+	promptEnabled = not promptEnabled
+	promptBtn.Text = promptEnabled and "Instant Prompts: ON" or "Instant Prompts: OFF"
+	applyPrompts()
+end)
+
+-- Showcase toggle & auto-refresh
+local showcaseEnabled = true
+showcaseBtn.MouseButton1Click:Connect(function()
+	showcaseEnabled = not showcaseEnabled
+	showcaseBtn.Text = showcaseEnabled and "Showcase: ON" or "Showcase: OFF"
+	showcaseBox.Visible = showcaseEnabled
+	if showcaseEnabled then renderCards() end
+end)
+
+renderCards()
+task.spawn(function()
+	while gui.Parent do
+		task.wait(2.5)
+		if panel.Visible and showcaseEnabled then
+			renderCards()
+		end
+	end
+end)
+
+print("XennSafeMode Venyx-style Egg Showcase loaded")
