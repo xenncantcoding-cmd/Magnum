@@ -108,7 +108,7 @@ content.Position = UDim2.new(0, 8, 0, 52)
 content.BackgroundTransparency = 1
 content.Parent = panel
 
--- FPS / ms display
+-- FPS / ping display
 local statsFrame = Instance.new("Frame")
 statsFrame.Size = UDim2.new(1, 0, 0, 52)
 statsFrame.BackgroundColor3 = Color3.fromRGB(18, 16, 40)
@@ -119,7 +119,7 @@ local statsTitle = Instance.new("TextLabel")
 statsTitle.Size = UDim2.new(0.7, 0, 0, 20)
 statsTitle.Position = UDim2.new(0, 12, 0, 6)
 statsTitle.BackgroundTransparency = 1
-statsTitle.Text = "Show FPS and ms"
+statsTitle.Text = "Show FPS and ping"
 statsTitle.TextColor3 = Color3.new(1,1,1)
 statsTitle.TextSize = 14
 statsTitle.Font = Enum.Font.GothamBold
