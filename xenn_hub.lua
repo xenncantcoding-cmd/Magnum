@@ -2541,9 +2541,9 @@ sliderCard("Settings", "Menu size", 70, 135, saved.menuSize or 100, function(v) 
 	uiScale.Scale = v / 100
 	save("menuSize", v)
 end)
-actionCard("Settings", "Destroy hub", "Closes the hub and turns off every function", function()
+actionCard("Settings", "Kill Hub", "Close hub and turn off all features automatically", function()
 	shutdown()
-	gui:Destroy()
+	gui:Kill()
 end)
 
 -- ===== Tabs and search =====
